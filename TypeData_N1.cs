@@ -24,7 +24,7 @@ static string CalculateCompoundInterest(
     int years,
     double interestRate)
 {
-    // Проверяем корректность входных данных.
+    // проверка
     if (initialDeposit <= 0 || years <= 0 ||
         interestRate <= 0)
     {
@@ -33,23 +33,23 @@ static string CalculateCompoundInterest(
             "Все значения должны быть положительными.");
     }
 
-    // Создаём строку для результатов.
+    
     var result = new StringBuilder();
 
-    // Сохраняем первоначальную сумму вклада.
+    // сумма вклада
     double amount = initialDeposit;
 
-    // Рассчитываем проценты за каждый год.
+    // по годам
     for (int year = 1; year <= years; year++)
     {
-        // Начисляем проценты на накопленную сумму.
+        // проценты
         amount *= 1 + interestRate / 100;
 
-        // Добавляем результат с двумя знаками.
+        
         result.AppendLine(
             $"Год {year}: {amount:F2} руб.");
     }
 
-    // Возвращаем готовую строку.
+
     return result.ToString();
 }
