@@ -1,0 +1,10 @@
+INSERT INTO dbo.GameGenres (GameId, GenreId)
+VALUES
+    (1, 1),
+    (1, 2),
+    (2, 2),
+    (2, 3),
+    (3, 1),
+    (3, 3),
+    (4, 2),
+    (5, 4);
