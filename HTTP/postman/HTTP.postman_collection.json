@@ -1,0 +1,196 @@
+{
+    "info": {
+        "name": "HTTP Assignment - CBR and Employees",
+        "_postman_id": "8f86c052-f01a-492c-acf6-06f3c6b5b751",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "GET currency rates for 14 January 2025, create two employees, then GET employees. The supplied API exposes employees. Actual availability must be checked; HTML and HTTP 406 are not successful creation responses."
+    },
+    "variable": [
+        {
+            "key": "cbrBaseUrl",
+            "value": "https://www.cbr.ru"
+        },
+        {
+            "key": "rateDate",
+            "value": "14/01/2025"
+        },
+        {
+            "key": "employeeBaseUrl",
+            "value": "https://dummy.restapiexample.com/api/v1"
+        }
+    ],
+    "item": [
+        {
+            "name": "01 - GET CBR rates 14.01.2025",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/xml"
+                    }
+                ],
+                "url": "{{cbrBaseUrl}}/scripts/XML_daily.asp?date_req={{rateDate}}"
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                            "pm.test(\"CBR XML contains dated currency rates\", () => {",
+                            "    const xml = xml2Json(pm.response.text());",
+                            "    const requested = pm.variables.get(\"rateDate\").split(\"/\");",
+                            "    const requestedDate = new Date(Date.UTC(+requested[2], +requested[1] - 1, +requested[0]));",
+                            "    const effective = xml.ValCurs.$.Date.split(\".\");",
+                            "    const effectiveDate = new Date(Date.UTC(+effective[2], +effective[1] - 1, +effective[0]));",
+                            "    pm.expect(effectiveDate.getTime()).to.be.at.most(requestedDate.getTime());",
+                            "    pm.expect(xml.ValCurs.Valute.length).to.be.above(0);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "02 - POST create Ivan Petrov",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{employeeBaseUrl}}/create",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Ivan Petrov\",\n    \"salary\": 65000,\n    \"age\": 25\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"HTTP success\", () => {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                            "});",
+                            "pm.test(\"API returned JSON success\", () => {",
+                            "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                            "    const response = pm.response.json();",
+                            "    pm.expect(response.status).to.eql(\"success\");",
+                            "    pm.expect(response.data).to.exist;",
+                            "});",
+                            "pm.test(\"Created employee matches request\", () => {",
+                            "    const data = pm.response.json().data;",
+                            "    pm.expect(data.name).to.eql(\"Ivan Petrov\");",
+                            "    pm.expect(data.id).to.exist;",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "03 - POST create Anna Sidorova",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{employeeBaseUrl}}/create",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Anna Sidorova\",\n    \"salary\": 72000,\n    \"age\": 28\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"HTTP success\", () => {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                            "});",
+                            "pm.test(\"API returned JSON success\", () => {",
+                            "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                            "    const response = pm.response.json();",
+                            "    pm.expect(response.status).to.eql(\"success\");",
+                            "    pm.expect(response.data).to.exist;",
+                            "});",
+                            "pm.test(\"Created employee matches request\", () => {",
+                            "    const data = pm.response.json().data;",
+                            "    pm.expect(data.name).to.eql(\"Anna Sidorova\");",
+                            "    pm.expect(data.id).to.exist;",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "04 - GET employees",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{employeeBaseUrl}}/employees"
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"HTTP success\", () => {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                            "});",
+                            "pm.test(\"API returned JSON success\", () => {",
+                            "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                            "    const response = pm.response.json();",
+                            "    pm.expect(response.status).to.eql(\"success\");",
+                            "    pm.expect(response.data).to.exist;",
+                            "});",
+                            "pm.test(\"Employee list is an array\", () => {",
+                            "    pm.expect(pm.response.json().data).to.be.an(\"array\");",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}
